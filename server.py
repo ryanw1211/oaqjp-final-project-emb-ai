@@ -1,3 +1,8 @@
+"""Flask web server for the Emotion Detector application.
+
+Serves the web page and an /emotionDetector endpoint that analyzes
+text with the Watson NLP emotion model.
+"""
 from flask import Flask, render_template, request
 from EmotionDetection.emotion_detection import emotion_detector
 
@@ -6,17 +11,16 @@ app = Flask("Emotion Detector")
 
 @app.route("/emotionDetector")
 def sent_detector():
-    # Get the text the user typed into the web page
-    text_to_analyze = request.args.get('textToAnalyze')
+    """Analyze the submitted text and return the emotion scores.
 
-    # Run emotion detection on it
+    Returns an error message if the text is blank or invalid.
+    """
+    text_to_analyze = request.args.get('textToAnalyze')
     response = emotion_detector(text_to_analyze)
 
-    # Blank or invalid input: the function returns None for dominant_emotion
     if response['dominant_emotion'] is None:
         return "Invalid text! Please try again!"
 
-    # Build the response sentence in the required format
     return (
         f"For the given statement, the system response is "
         f"'anger': {response['anger']}, "
@@ -30,6 +34,7 @@ def sent_detector():
 
 @app.route("/")
 def render_index_page():
+    """Render the main page of the application."""
     return render_template('index.html')
 
 
